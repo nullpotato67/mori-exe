@@ -45,7 +45,7 @@ img{-webkit-user-drag:none;display:block}
 
 /* restart screen */
 #boot{background:#000}
-#logo{position:absolute;left:152.5px;width:70px;height:84px;object-fit:contain}
+#logo{position:absolute;left:158.5px;width:58px;height:70px;object-fit:contain}
 #bar{position:absolute;left:118.5px;width:138px;height:4.5px;border-radius:2.25px;background:#3c3c3e;overflow:hidden;opacity:0;transition:opacity .25s}
 #bar i{display:block;height:100%;width:0;background:#fff;border-radius:2.25px;transition:width .45s linear}
 #spin{position:absolute;left:169.5px;width:36px;height:36px;animation:sp 1s steps(12) infinite}
@@ -136,8 +136,8 @@ function layout(){
   }
   for(const st of document.querySelectorAll('.stage')){st.style.transform=`scale(${s})`;st.style.top=top*s+'px';st.style.height=h+'px'}
   $('dockImg').style.top=(h-10.5-138)+'px';
-  $('logo').style.top=(h/2-42-12)+'px';      /* logo centred slightly above the middle */
-  $('bar').style.top=(h/2+58)+'px';
+  $('logo').style.top=(h/2-35-12)+'px';      /* logo centred slightly above the middle */
+  $('bar').style.top=(h/2+51)+'px';
   $('spin').style.top=(h/2-18)+'px';
 }
 /* the phone draws its own status bar on top in Safari and Home-Screen mode, so only draw ours elsewhere */
