@@ -26,8 +26,6 @@ img{-webkit-user-drag:none;display:block}
 content:"";position:absolute;right:-2.3px;top:4.2px;width:1.3px;height:3.6px;border-radius:0 1px 1px 0;
 .app{position:absolute;width:64px;height:64px}
 #bgImg{position:absolute;left:0;top:0;width:390px;height:844px}
-#cal{position:absolute;left:117.33px;top:67.33px;width:64px;height:64px}
-#cal svg{width:64px;height:64px;display:block}
 #clk{position:absolute;left:117.33px;top:165.33px;width:64px;height:64px}
 #clk .hand{position:absolute;left:32px;bottom:32.33px;background:#262626;border-radius:1px;transform-origin:50% 100%}
 #clk .hh{width:1.3px;height:10px;margin-left:-.65px}
@@ -74,7 +72,7 @@ content:"";position:absolute;right:-2.3px;top:4.2px;width:1.3px;height:3.6px;bor
      bg_light.jpg       home screen screenshot with the wallpaper (iPhone 13, 1170 x 2532, no status bar)
      bg_dark.jpg        the same home screen on black (shown after the first restart)
      boot-logo.png      restart logo (white on transparent)
-   The Calendar date and Clock hands are drawn live on top of the screenshot from the phone's clock.
+   The Clock hands are drawn live on top of the screenshot from the phone's clock (the Calendar stays as in the screenshot).
    The phone draws its own time / signal / Wi-Fi / battery on top, so the page doesn't.
    STATUS_BAR_PT height of the iPhone's own status bar in Safari (47 on iPhone 13)
    Staff reset:  press and hold the top-left corner for 2.5 s. */
@@ -89,15 +87,12 @@ const STANDALONE=!!navigator.standalone||matchMedia('(display-mode: standalone)'
 const KO=LABELS==='auto'&&((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase().startsWith('ko');
 
 /* ---------- home screen = the phone's own screenshot (bg_light.jpg / bg_dark.jpg, 1170 x 2532) ----------
-   On top: a live Calendar date and Clock hands; invisible boxes mark where icons are, so the pink noise lands on them. */
+   On top: live Clock hands; invisible boxes mark where icons are, so the pink noise lands on them. */
 const COL=[27.33,117.33,207.33,297.33], ROW=[67.33,165.33,263.33,361.33,459.33], DOCK_Y=752, DOCK_X=[28,118,208,298];
 let boxes='';
 for(let k=0;k<18;k++)boxes+=`<div class="app" style="left:${COL[k%4]}px;top:${ROW[k/4|0]}px"></div>`;
 DOCK_X.forEach(x=>boxes+=`<div class="app" style="left:${x}px;top:${DOCK_Y}px"></div>`);
 $('apps').innerHTML=boxes+`
-  <div id="cal"><svg viewBox="0 0 192 192"><rect x="22" y="12" width="148" height="166" fill="#fff"/>
-    <text id="calDay" x="95" y="51" text-anchor="middle" font-size="45" font-weight="500" fill="rgb(222,52,48)" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',Helvetica,Arial,sans-serif">TUE</text>
-    <text id="calNum" x="96" y="157" text-anchor="middle" font-size="122" font-weight="300" fill="rgb(38,38,38)" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display',Helvetica,Arial,sans-serif" letter-spacing="-2">24</text></svg></div>
   <div id="clk"><i class="hand hh" id="hh"></i><i class="hand mh" id="mh"></i><i class="dot"></i></div>`;
 
 /* ---------- scale the 390-pt layout to the phone; match the real screen position ---------- */
@@ -135,8 +130,6 @@ function tick(){
   const d=new Date(),h=d.getHours(),m=d.getMinutes(),sec=d.getSeconds();
   $('hh').style.transform=`rotate(${((h%12)+m/60)*30}deg)`;
   $('mh').style.transform=`rotate(${(m+sec/60)*6}deg)`;
-  $('calDay').textContent=KO?d.toLocaleDateString('ko-KR',{weekday:'long'}):d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase();
-  $('calNum').textContent=d.getDate();
   /* clones made for the glitch frames keep the time too */
   document.querySelectorAll('#fxP .hh,#fxT .hh').forEach(e=>e.style.transform=$('hh').style.transform);
 }
