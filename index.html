@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Mori.exe</title>
+<link rel="preload" as="image" href="wallpaper.jpg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0}
+.hide{display:none!important}
+#screen{position:fixed;inset:0;background:#000;overflow:hidden}
+img{-webkit-user-drag:none;display:block}
+
+/* every screen is laid out in iPhone X points (375 wide) and scaled to the phone */
+.stage{position:absolute;left:0;width:375px;transform-origin:0 0}
+
+#home{background:#000 center/cover no-repeat;will-change:filter,transform}
+
+/* status bar (only drawn where the phone's own one isn't on top, e.g. preview on a computer) */
+#sb{position:absolute;left:0;top:0;width:375px;height:44px}
+#sbTime{position:absolute;left:27px;top:14.4px;font-size:17px;line-height:17px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:proportional-nums}
+#sbDots{position:absolute;left:294px;top:25.3px;display:flex;gap:1.67px}
+#sbDots i{width:3px;height:3px;border-radius:.9px;background:rgba(255,255,255,.2)}
+#sbWifi{position:absolute;left:316px;top:17.3px;width:15.4px;height:11px}
+#sbBat{position:absolute;left:336.3px;top:17px;width:22px;height:12px;border-radius:4px;background:#65c466;font-size:10px;line-height:12px;font-weight:700;text-align:center;letter-spacing:-.2px}
+#sbBat:after{content:"";position:absolute;right:-2.3px;top:4.2px;width:1.3px;height:3.6px;border-radius:0 1px 1px 0;background:#65c466}
+
+.app{position:absolute;width:60px;height:60px}
+.app>img,.app>.ic{position:absolute;left:0;top:0;width:60px;height:60px}
+.app .lb{position:absolute;left:-20px;width:100px;top:65.7px;font-size:12px;line-height:12px;font-weight:400;text-align:center;white-space:nowrap;letter-spacing:0}
+.app.safari .ic{background:#fff;border-radius:13.4px}
+.ic.cal svg{width:60px;height:60px}
+.clk .hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%}
+.clk .hh{width:1.09px;height:9.07px;margin-left:-.545px}
+.clk .mh{width:.73px;height:17.9px;margin-left:-.365px}
+.clk .dot{position:absolute;left:28.43px;top:28.43px;width:3.14px;height:3.14px;border-radius:50%;background:#262626}
+#dockImg{position:absolute;left:10px;width:354.67px;height:138px}
+
+/* restart screen */
+#boot{background:#000}
+#logo{position:absolute;left:142.5px;width:90px;height:108px;object-fit:contain}
+#bar{position:absolute;left:118.5px;width:138px;height:4.5px;border-radius:2.25px;background:#3c3c3e;overflow:hidden;opacity:0;transition:opacity .25s}
+#bar i{display:block;height:100%;width:0;background:#fff;border-radius:2.25px;transition:width .45s linear}
+#spin{position:absolute;left:169.5px;width:36px;height:36px;animation:sp 1s steps(12) infinite}
+#spin i{position:absolute;left:16.25px;top:0;width:3.5px;height:10px;border-radius:1.75px;background:#fff;transform-origin:1.75px 18px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="screen">
+  <div id="home" class="layer"><div class="stage" id="homeStage">
+    <div id="sb" class="hide">
+      <span id="sbTime">9:41</span>
+      <span id="sbDots"><i></i><i></i><i></i><i></i></span>
+      <svg id="sbWifi" viewBox="0 0 46 33"><path fill="#fff" d="M23 0C14 0 6 3.5 0 9.3l3.6 3.7C8.6 8.2 15.4 5.3 23 5.3S37.4 8.2 42.4 13l3.6-3.7C40 3.5 32 0 23 0Zm0 10.6c-6 0-11.4 2.3-15.4 6.2l3.7 3.7c3-2.9 7.1-4.6 11.7-4.6s8.7 1.7 11.7 4.6l3.7-3.7c-4-3.9-9.4-6.2-15.4-6.2Zm0 10.6c-3.1 0-5.9 1.2-7.9 3.2L23 33l7.9-8.6c-2-2-4.8-3.2-7.9-3.2Z"/></svg>
+      <span id="sbBat">100</span>
+    </div>
+    <div id="apps"></div>
+    <img id="dockImg" src="icons/dock.png" data-light="icons/dock.png" data-dark="icons/dock_dark.png" alt="">
+    <div id="dockApps"></div>
+  </div></div>
+
+  <div id="fxP" class="layer" style="pointer-events:none;z-index:1;overflow:hidden"></div>
+  <div id="fxT" class="layer" style="pointer-events:none;z-index:1;overflow:hidden"></div>
+  <div id="lines" class="layer" style="pointer-events:none;z-index:2"></div>
+  <div id="black" class="layer hide" style="background:#000;z-index:3"></div>
+
+  <div id="boot" class="layer hide" style="z-index:2"><div class="stage" id="bootStage">
+    <img id="logo" src="boot-logo.png" alt="" onerror="this.style.visibility='hidden'">
+    <div id="bar"><i></i></div>
+    <div id="spin" class="hide"></div>
+  </div></div>
+</div>
+
+<script>
+{
+/* ================= settings =================
+   Files next to index.html (GitHub Pages):
+     wallpaper.jpg      home screen photo (first home screen)
+     boot-logo.png      restart logo — replace with your own PNG (white on transparent)
+     icons/*.png        app icons, folders, dock
+   CLOCK_24H     'auto' = phone's language/region default · true = 13:21 · false = 1:21
+                 (a website can't read the iPhone's own 24-Hour switch; your phone shows 13:21, so it's set to true)
+   LABELS        'en' (matches your screenshot) or 'auto' (Korean names on Korean phones)
+   STATUS_BAR_PT height of the iPhone's own status bar in Safari (44 on iPhone X)
+   Staff reset:  press and hold the top-left corner for 2.5 s. */
+const CLOCK_24H=true;
+const LABELS='en';
+const STATUS_BAR_PT=44;
+
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const ua=navigator.userAgent;
+const IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const KO=LABELS==='auto'&&((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase().startsWith('ko');
+
+/* ---------- layout: icon grid measured from the iPhone X screenshot (points) ---------- */
+const COL=[27,114,201,288], ROW=[71,166,261,356,451], DOCK_BOTTOM=27;
+const N=(en,ko)=>KO?ko:en;
+const HOME=[
+  ['mail',N('Mail','메일')],['calendar',N('Calendar','캘린더')],['photos',N('Photos','사진')],['camera',N('Camera','카메라')],
+  ['maps',N('Maps','지도')],['clock',N('Clock','시계')],['weather',N('Weather','날씨')],['settings',N('Settings','설정')],
+  ['notes',N('Notes','메모')],['itunes','iTunes Store'],['reminders',N('Reminders','미리 알림')],['appstore','App Store'],
+  ['folder_extras','Extras'],['keynote','Keynote'],['health',N('Health','건강')],['wallet',N('Wallet','지갑')],
+  ['numbers','Numbers'],['folder_music','Music']];
+const DOCK=['phone','safari','messages','music'];
+
+function icon(id){
+  if(id==='calendar')return `<div class="ic cal"><svg viewBox="0 0 496 496"><image href="icons/calendar_blank.png" width="496" height="496"/>
+    <text id="calDay" x="248" y="136" text-anchor="middle" font-size="123" font-weight="500" fill="rgb(229,48,48)" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',Helvetica,Arial,sans-serif">TUE</text>
+    <text id="calNum" x="248" y="406" text-anchor="middle" font-size="318" font-weight="300" fill="rgb(38,38,38)" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display',Helvetica,Arial,sans-serif" letter-spacing="-6">24</text></svg></div>`;
+  if(id==='clock')return `<div class="ic clk"><img src="icons/clock_base.png" style="width:60px;height:60px" alt=""><img class="hand hh" id="hh" src="icons/clock_hour.png" alt=""><img class="hand mh" id="mh" src="icons/clock_minute.png" alt=""><i class="dot"></i></div>`;
+  if(id==='safari')return `<div class="ic"><img src="icons/safari.png" style="width:60px;height:60px" alt=""></div>`;
+  if(id.startsWith('folder_'))return `<img src="icons/${id}.png" data-light="icons/${id}.png" data-dark="icons/${id}_dark.png" alt="">`;
+  return `<img src="icons/${id}.png" alt="">`;
+}
+$('apps').innerHTML=HOME.map(([id,name],k)=>`<div class="app ${id}" style="left:${COL[k%4]}px;top:${ROW[k/4|0]}px">${icon(id)}<span class="lb">${name}</span></div>`).join('');
+$('dockApps').innerHTML=DOCK.map((id,k)=>`<div class="app ${id}" style="left:${COL[k]}px;bottom:${DOCK_BOTTOM}px">${icon(id)}</div>`).join('');
+
+/* ---------- scale the 375-pt layout to the phone; match the real screen position ---------- */
+function layout(){
+  const s=innerWidth/375;
+  let top=0,h=innerHeight/s;
+  if(IOS){                                   /* use the whole physical screen, as the real home screen does */
+    const sh=screen.height*375/screen.width;
+    if(STANDALONE){top=0;h=sh}
+    else{top=-STATUS_BAR_PT;h=sh}            /* in Safari the page starts under the real status bar */
+  }
+  for(const st of document.querySelectorAll('.stage')){st.style.transform=`scale(${s})`;st.style.top=top*s+'px';st.style.height=h+'px'}
+  $('dockImg').style.top=(h-10.5-138)+'px';
+  $('logo').style.top=(h/2-54-12)+'px';      /* logo centred slightly above the middle */
+  $('bar').style.top=(h/2+92)+'px';
+  $('spin').style.top=(h/2-18)+'px';
+}
+/* the phone draws its own status bar on top in Safari and Home-Screen mode, so only draw ours elsewhere */
+if(!IOS)$('sb').classList.remove('hide');
+
+/* ---------- wallpaper / dark mode ---------- */
+$('home').style.backgroundImage='url(wallpaper.jpg)';
+function setDark(on){
+  $('home').style.backgroundImage=on?'none':'url(wallpaper.jpg)';
+  document.querySelectorAll('[data-dark]').forEach(im=>{im.src=on?im.dataset.dark:im.dataset.light});
+}
+['icons/dock_dark.png','icons/folder_extras_dark.png','icons/folder_music_dark.png'].forEach(u=>{new Image().src=u});
+
+/* ---------- the phone's own clock (status bar, Clock icon, Calendar icon) ---------- */
+let H12=CLOCK_24H===false;
+if(CLOCK_24H==='auto'){try{const hc=new Intl.DateTimeFormat(navigator.language,{hour:'numeric'}).resolvedOptions();H12=hc.hourCycle?/h1[12]/.test(hc.hourCycle):!!hc.hour12}catch(e){H12=true}}
+function tick(){
+  const d=new Date(),h=d.getHours(),m=d.getMinutes(),sec=d.getSeconds();
+  $('sbTime').textContent=(H12?(h%12||12):h)+':'+String(m).padStart(2,'0');
+  $('hh').style.transform=`rotate(${((h%12)+m/60)*30}deg)`;
+  $('mh').style.transform=`rotate(${(m+sec/60)*6}deg)`;
+  $('calDay').textContent=KO?d.toLocaleDateString('ko-KR',{weekday:'long'}):d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase();
+  $('calNum').textContent=d.getDate();
+  /* clones made for the glitch frames keep the time too */
+  document.querySelectorAll('#fxP .hh,#fxT .hh').forEach(e=>e.style.transform=$('hh').style.transform);
+}
+tick();setInterval(tick,1000);
+
+/* ---------- haptics (Android only; iPhones have no web vibration) ---------- */
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- display damage: coloured lines ---------- */
+const LC=['#00ff6a','#ff2bd6','#ffffff','#29a3ff','#00ff6a','#ffffff','#7a1cff','#ffe600'];
+function addLine(){const d=document.createElement('div'),w=Math.random()<.8?R(1,3):R(6,22);
+  d.style.cssText=`position:absolute;top:0;bottom:0;left:${R(0,100)}%;width:${w}px;background:${pick(LC)};opacity:${R(.6,1)};mix-blend-mode:${w>5?'difference':'normal'}`;
+  $('lines').appendChild(d);return d}
+const clearLines=()=>{$('lines').innerHTML=''};
+function flick(){const h=$('home');h.style.filter=`brightness(${R(.55,1.15)}) contrast(${R(1,1.3)})`;h.style.transform=Math.random()<.2?`translate(${R(-5,5)}px,${R(-3,3)}px)`:''}
+const calm=()=>{const h=$('home');h.style.filter='';h.style.transform=''};
+
+/* ---------- controller-failure glitches ---------- */
+const fxP=$('fxP'),fxT=$('fxT');
+function clone(src){const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('hide');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.style.cssText+=`;position:absolute;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;margin:0`;return c}
+function wrap(css){const w=document.createElement('div');w.style.cssText='position:absolute;overflow:hidden;'+css;return w}
+function split(src,n,into){for(let i=0;i<n;i++){const w=wrap(`left:0;right:0;top:${i*100/n}%;height:${100/n+.3}%`),c=clone(src);
+  c.style.transformOrigin='0 0';c.style.transform=`translateX(${R(-4,4)}px) scaleY(${1/n})`;w.appendChild(c);into.appendChild(w)}}
+function smear(src,k,into){const Wp=innerWidth,Hp=innerHeight;
+  for(let i=0;i<k;i++){const x1=R(0,Wp*.92),x2=Math.min(Wp,x1+(Math.random()<.7?R(6,40):R(40,Wp*.35))),y=R(Hp*.1,Hp*.75),c=clone(src);
+    c.style.clipPath=`inset(${y}px ${Wp-x2}px ${Hp-y-2}px ${x1}px)`;c.style.transformOrigin=`0 ${y}px`;c.style.transform=`scaleY(${(Hp-y)/2+4})`;
+    if(Math.random()<.3)c.style.filter=`hue-rotate(${R(60,300)}deg) saturate(2)`;into.appendChild(c)}}
+function tear(src,k,into){for(let i=0;i<k;i++){const y=R(0,innerHeight),h=R(3,70),w=wrap(`left:0;right:0;top:${y}px;height:${h}px`),c=clone(src);
+  c.style.top=-y+'px';c.style.transform=`translateX(${R(-80,80)}px)`;if(Math.random()<.25)c.style.filter='invert(1)';w.appendChild(c);into.appendChild(w)}}
+function frame(src){fxT.innerHTML='';const r=Math.random();
+  if(r<.28)split(src,Math.random()<.7?2:3,fxT);
+  else if(r<.5)tear(src,Math.floor(R(3,9)),fxT);
+  else if(r<.6)fxT.appendChild(wrap('inset:0;background:#000'));
+  else if(r<.7)fxT.appendChild(wrap(`left:0;right:0;top:${R(0,80)}%;height:${R(8,30)}%;background:#fff;mix-blend-mode:difference`));
+  else if(r<.82){split(src,2,fxT);smear(src,Math.floor(R(3,8)),fxT)}}
+async function burst(src,ms){const t=performance.now();while(performance.now()-t<ms){frame(src);await sleep(R(40,110))}fxT.innerHTML=''}
+
+/* ---------- screens ---------- */
+$('spin').innerHTML=[...Array(12)].map((_,i)=>`<i style="transform:rotate(${i*30}deg);opacity:${.15+.85*(i+1)/12}"></i>`).join('');
+const home=$('home'),boot=$('boot'),black=$('black'),bar=$('bar'),fill=bar.firstElementChild;
+const clearFx=()=>{fxP.innerHTML='';fxT.innerHTML=''};
+async function off(ms){clearFx();clearLines();calm();home.classList.add('hide');boot.classList.add('hide');black.classList.remove('hide');await sleep(ms)}
+function showHome(){black.classList.add('hide');boot.classList.add('hide');home.classList.remove('hide')}
+
+/* a crash on the home screen: lines, glitch frames, freeze, then off */
+async function crash(dur){
+  for(let i=0;i<3;i++)addLine();smear(home,2,fxP);
+  const t0=performance.now();
+  let alive=true;
+  (async()=>{while(alive){flick();frame(home);await sleep(R(45,120))}})();
+  while(performance.now()-t0<dur){await sleep(R(280,520));addLine();if(Math.random()<.6)smear(home,Math.floor(R(1,3)),fxP);if(touched)buzz([R(20,70)])}
+  alive=false;await sleep(130);
+  fxT.innerHTML='';split(home,2,fxT);smear(home,6,fxT);          /* freezes on a broken frame */
+  home.style.filter='brightness(.85)';home.style.transform='';
+  await sleep(R(700,1100));
+}
+
+/* the restart screen; returns true if the bar got to the end */
+const showBoot=wheel=>{black.classList.add('hide');home.classList.add('hide');boot.classList.remove('hide');
+  $('spin').classList.toggle('hide',!wheel);$('logo').classList.toggle('hide',wheel);bar.classList.toggle('hide',wheel)};
+/* the spinning wheel on black: spins, then the screen dies (or rarely gets through) */
+async function wheelScreen(ms){
+  showBoot(true);
+  if(Math.random()<.5)setTimeout(()=>{if(!boot.classList.contains('hide'))burst(boot,R(200,700))},R(600,ms*.8));
+  await sleep(ms);
+}
+async function bootScreen(stopAt,pace){
+  showBoot(false);
+  fill.style.transition='none';fill.style.width='0';bar.style.opacity=0;void fill.offsetWidth;fill.style.transition='';
+  await sleep(R(700,1300)*pace);bar.style.opacity=1;await sleep(300);
+  let p=0;
+  if(Math.random()<.55&&stopAt<100)setTimeout(()=>{if(!boot.classList.contains('hide')){burst(boot,R(250,900));if(Math.random()<.4)smear(boot,Math.floor(R(2,5)),fxP)}},R(800,3000)*pace);
+  while(p<stopAt){
+    p=Math.min(stopAt,p+(Math.random()<.15?R(10,22):R(1.5,7)));fill.style.width=p+'%';
+    await sleep((Math.random()<.12?R(900,2000):R(220,650))*pace);      /* the odd pause, like the real one */
+  }
+  await sleep((stopAt>=100?R(500,900):R(900,2600))*pace);
+  return stopAt>=100;
+}
+
+async function run(){
+  /* 1 — the visitor's "own" home screen crashes, glitches and goes off */
+  showHome();setDark(false);
+  await sleep(R(900,1500));
+  await crash(5200);
+  await off(R(1200,1800));
+  /* 2 — restart that works */
+  await wheelScreen(R(1800,2800));                 /* loading wheel, then the loading bar */
+  await bootScreen(100,1.25);
+  await off(R(500,900));
+  /* 3 — home screen is back, but the wallpaper is gone */
+  setDark(true);showHome();
+  await sleep(R(3200,4800));
+  for(let i=0;i<3;i++){flick();await sleep(R(60,140));calm();await sleep(R(300,900))}
+  /* 4 — crashes again */
+  await crash(2600);
+  /* 5 — restarts forever, each try a little different */
+  let pace=1;
+  for(;;){
+    pace=Math.min(1.7,Math.max(.6,pace*R(.78,1.28)));
+    await off(R(900,1900)*pace);
+    const full=Math.random()<.25;
+    let ok=false;
+    if(Math.random()<.3){await wheelScreen(R(2500,5500)*pace)}             /* sometimes just the wheel, then it dies */
+    else{await wheelScreen(R(1400,3000)*pace);ok=await bootScreen(full?100:R(15,92),pace)}  /* wheel, then logo + loading bar */
+    if(ok){await off(R(300,600));showHome();await sleep(R(300,1400));for(let i=0;i<2;i++)addLine();await burst(home,R(250,700))}  /* gets as far as the home screen, then dies */
+  }
+}
+
+let touched=false;
+addEventListener('pointerdown',()=>{const first=!touched;touched=true;
+  if(!home.classList.contains('hide')&&first)buzz([40,30,90,30,220]);
+  if(!home.classList.contains('hide')&&fxT.childElementCount){addLine();buzz(30)}},true);
+
+/* staff reset: hold the top-left corner */
+let hold;addEventListener('pointerdown',e=>{if(e.clientX<70&&e.clientY<70)hold=setTimeout(()=>location.reload(),2500)});
+addEventListener('pointerup',()=>clearTimeout(hold));addEventListener('pointercancel',()=>clearTimeout(hold));
+
+addEventListener('resize',layout);layout();
+requestAnimationFrame(()=>setTimeout(run,200));
+}
+</script>
+</body>
+</html>
