@@ -87,7 +87,9 @@ const STATUS_BAR_PT=47;
 const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const ua=navigator.userAgent;
 const IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const STANDALONE=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+/* ?app=1 = opened inside the Mori iPhone app: full screen, status bar hidden */
+const APP=/[?&]app=1/.test(location.search);
+const STANDALONE=APP||!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const KO=LABELS==='auto'&&((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase().startsWith('ko');
 
 /* ---------- home screen = the phone's own screenshot (bg_light.jpg / bg_dark.jpg, 1170 x 2532) ----------
@@ -119,7 +121,7 @@ function layout(){
   VH=IOS&&STANDALONE?Math.max(innerHeight,Math.round(h*s)):innerHeight;
   const px=IOS&&STANDALONE?VH+'px':'';
   document.documentElement.style.height=px;document.body.style.height=px;$('screen').style.height=px;
-  $('topClean').style.height=Math.max(0,(STATUS_BAR_PT+top)*s)+'px';   /* only where the phone's status bar sits */
+  $('topClean').style.height=APP?'0px':Math.max(0,(STATUS_BAR_PT+top)*s)+'px';   /* only where the phone's status bar sits */
   SC=s;TOP=top*s;
   for(const st of document.querySelectorAll('.stage')){st.style.transform=`scale(${s})`;st.style.top=top*s+'px';st.style.height=h+'px'}
   $('logo').style.top=(h/2-42-12)+'px';      /* logo centred slightly above the middle */
