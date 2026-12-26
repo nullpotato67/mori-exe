@@ -11,11 +11,12 @@
 <link rel="preload" as="image" href="bg_light.jpg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{height:100%;min-height:calc(100% + env(safe-area-inset-top));background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none}
+html,body{height:100%;min-height:calc(100% + env(safe-area-inset-top));background:#000;touch-action:none;overscroll-behavior:none}
+body{overflow:hidden}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 .layer{position:absolute;inset:0}
 .hide{display:none!important}
-#screen{position:fixed;left:0;right:0;top:0;min-height:calc(100% + env(safe-area-inset-top));background:#000;overflow:hidden}
+#screen{position:absolute;left:0;right:0;top:0;min-height:calc(100% + env(safe-area-inset-top));background:#000;overflow:hidden}
 img{-webkit-user-drag:none;display:block}
 
 /* every screen is laid out in iPhone 13 points (390 x 844) and scaled to the phone */
@@ -295,6 +296,8 @@ addEventListener('pointerup',()=>clearTimeout(hold));addEventListener('pointerca
 const relayout=()=>{layout();size()};
 ['resize','orientationchange','pageshow'].forEach(e=>addEventListener(e,relayout));
 document.addEventListener('visibilitychange',relayout);
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});
 relayout();[60,300,1000,2500].forEach(t=>setTimeout(relayout,t));
 requestAnimationFrame(()=>setTimeout(run,200));
 }
