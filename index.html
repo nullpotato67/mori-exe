@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="wallpaper.jpg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none}
+html,body{height:100%;min-height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 .layer{position:absolute;inset:0}
 .hide{display:none!important}
@@ -132,13 +132,20 @@ $('dockApps').innerHTML=DOCK.map((id,k)=>`<div class="app ${id}" style="left:${C
 
 /* ---------- scale the 375-pt layout to the phone; match the real screen position ---------- */
 function layout(){
-  const s=innerWidth/375;
-  let top=0,h=innerHeight/s;
+  /* some iPhones report 0 sizes for a moment when a Home-Screen web app starts, so fall back and re-check later */
+  const vw=innerWidth||document.documentElement.clientWidth||375;
+  let sw=screen.width||vw,shh=screen.height||innerHeight||812;
+  if(sw>shh)[sw,shh]=[shh,sw];                 /* portrait */
+  const s=vw/375;
+  let top=0,h=(innerHeight||shh)/s;
   if(IOS){                                   /* use the whole physical screen, as the real home screen does */
-    const sh=screen.height*375/screen.width;
+    const sh=shh*375/sw;
     if(STANDALONE){top=0;h=sh}
     else{top=-STATUS_BAR_PT;h=sh}            /* in Safari the page starts under the real status bar */
   }
+  if(!isFinite(s)||!isFinite(h)||s<=0||h<=0)return;
+  /* iOS web apps report a height without the status bar, which left a black strip at the bottom: size to the real screen */
+  const scr=$('screen');scr.style.height=IOS&&STANDALONE?Math.max(innerHeight,h*s)+'px':'';
   SC=s;TOP=top*s;
   for(const st of document.querySelectorAll('.stage')){st.style.transform=`scale(${s})`;st.style.top=top*s+'px';st.style.height=h+'px'}
   $('dockImg').style.top=(h-10.5-138)+'px';
@@ -324,7 +331,10 @@ addEventListener('pointerdown',()=>{const first=!touched;touched=true;
 let hold;addEventListener('pointerdown',e=>{if(e.clientX<70&&e.clientY<70)hold=setTimeout(()=>location.reload(),2500)});
 addEventListener('pointerup',()=>clearTimeout(hold));addEventListener('pointercancel',()=>clearTimeout(hold));
 
-addEventListener('resize',layout);layout();size();addEventListener('resize',size);
+const relayout=()=>{layout();size()};
+['resize','orientationchange','pageshow'].forEach(e=>addEventListener(e,relayout));
+document.addEventListener('visibilitychange',relayout);
+relayout();[60,300,1000,2500].forEach(t=>setTimeout(relayout,t));
 requestAnimationFrame(()=>setTimeout(run,200));
 }
 </script>
