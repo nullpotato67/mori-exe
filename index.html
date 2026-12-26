@@ -263,18 +263,11 @@ async function crash(dur,start=0){
 }
 
 /* the restart screen; returns true if the bar got to the end */
-/* the restart screen breaking up, like a dying panel: corrupted bands under the logo, stuck-pixel dots, white rows */
-async function bootGlitch(ms){const t=performance.now();
-  while(performance.now()-t<ms&&!boot.classList.contains('hide')){
-    clearCorrupt();bands(R(.45,.6),1,R(.03,.1));if(Math.random()<.6)dots(Math.floor(R(2,6)));whiteRows(Math.floor(R(1,4)));
-    frame(boot);await sleep(R(70,160))}
-  fxT.innerHTML='';if(Math.random()<.5)clearCorrupt()}
 const showBoot=wheel=>{black.classList.add('hide');home.classList.add('hide');boot.classList.remove('hide');
   $('spin').classList.toggle('hide',!wheel);$('logo').classList.toggle('hide',wheel);bar.classList.toggle('hide',wheel)};
 /* the spinning wheel on black: spins, then the screen dies (or rarely gets through) */
 async function wheelScreen(ms){
   showBoot(true);
-  if(Math.random()<.5)setTimeout(()=>{if(!boot.classList.contains('hide'))bootGlitch(R(300,900))},R(600,ms*.8));
   await sleep(ms);
 }
 async function bootScreen(stopAt,pace){
@@ -282,7 +275,6 @@ async function bootScreen(stopAt,pace){
   fill.style.transition='none';fill.style.width='0';bar.style.opacity=0;void fill.offsetWidth;fill.style.transition='';
   await sleep(R(700,1300)*pace);bar.style.opacity=1;await sleep(300);
   let p=0;
-  if(Math.random()<.55&&stopAt<100)setTimeout(()=>{if(!boot.classList.contains('hide')){bootGlitch(R(600,1600))}},R(800,3000)*pace);
   while(p<stopAt){
     p=Math.min(stopAt,p+(Math.random()<.15?R(10,22):R(1.5,7)));fill.style.width=p+'%';
     await sleep((Math.random()<.12?R(900,2000):R(220,650))*pace);      /* the odd pause, like the real one */
